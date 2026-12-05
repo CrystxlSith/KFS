@@ -1,0 +1,8 @@
+-m32
+-ffreestanding
+-fno-builtin
+-fno-stack-protector
+-nostdlib
+-Wall
+-Wextra
+-Iinclude
