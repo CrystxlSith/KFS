@@ -20,6 +20,10 @@ AS			= nasm
 CC			= gcc
 LD			= ld
 
+# GRUB tools are "grub-*" on Debian/Ubuntu and "grub2-*" on Fedora/RHEL
+GRUB_FILE	:= $(shell command -v grub-file 2>/dev/null || command -v grub2-file 2>/dev/null)
+GRUB_MKRESCUE	:= $(shell command -v grub-mkrescue 2>/dev/null || command -v grub2-mkrescue 2>/dev/null)
+
 # ---------------------------------------------------------------------------- #
 #  Flags                                                                       #
 # ---------------------------------------------------------------------------- #
@@ -73,12 +77,12 @@ $(BUILD)/%.o: src/%.c
 # Link all .o into one binary, then check the Multiboot header
 $(BIN): $(OBJS) $(LINKER)
 	$(LD) $(LDFLAGS) -o $@ $(OBJS)
-	grub-file --is-x86-multiboot $@
+	$(GRUB_FILE) --is-x86-multiboot $@
 
 # Build the bootable ISO image with GRUB
 $(ISO): $(BIN) $(GRUB_CFG)
 	cp $(BIN) $(ISODIR)/boot/$(NAME).bin
-	grub-mkrescue -d /usr/lib/grub/i386-pc --compress=xz \
+	$(GRUB_MKRESCUE) -d /usr/lib/grub/i386-pc --compress=xz \
 		--install-modules="multiboot normal boot" \
 		--locales= --fonts= --themes= \
 		-o $@ $(ISODIR)
